@@ -17,8 +17,8 @@ import androidx.compose.runtime.setValue
 import com.example.mywatchtrace.ui.MainScreen
 import com.example.mywatchtrace.ui.WatchViewModel
 import com.example.mywatchtrace.ui.screens.SplashScreen
+import com.example.mywatchtrace.ui.theme.GamePalette
 import com.example.mywatchtrace.ui.theme.MyWatchTraceTheme
-import com.example.mywatchtrace.ui.theme.THEME_GAME
 
 class MainActivity : ComponentActivity() {
 
@@ -31,9 +31,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val themeMode by watchViewModel.themeMode.collectAsState()
-            val darkTheme = when (themeMode) {
-                "Dark", THEME_GAME -> true
-                "Light" -> false
+            val gamePalette = GamePalette.fromKey(themeMode)
+            val darkTheme = when {
+                gamePalette != null || themeMode == "Dark" -> true
+                themeMode == "Light" -> false
                 else -> isSystemInDarkTheme()
             }
 
@@ -44,7 +45,7 @@ class MainActivity : ComponentActivity() {
                 onDispose { }
             }
 
-            MyWatchTraceTheme(darkTheme = darkTheme, gameTheme = themeMode == THEME_GAME) {
+            MyWatchTraceTheme(darkTheme = darkTheme, gamePalette = gamePalette) {
                 var showSplash by remember { mutableStateOf(true) }
 
                 if (showSplash) {

@@ -58,7 +58,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
-import com.example.mywatchtrace.ui.theme.LocalGameTheme
+import com.example.mywatchtrace.ui.theme.LocalGamePalette
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -318,7 +318,7 @@ fun CalendarDayCell(
         color = if (logs.isNotEmpty() && isCurrentMonth)
             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f)
         else if (isCurrentMonth)
-            MaterialTheme.colorScheme.surface.copy(alpha = if (LocalGameTheme.current) 0.45f else 1f)
+            MaterialTheme.colorScheme.surface.copy(alpha = if (LocalGamePalette.current != null) 0.45f else 1f)
         else
             MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
     ) {

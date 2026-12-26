@@ -11,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,11 +65,11 @@ import com.example.mywatchtrace.ui.WatchViewModel
 import com.example.mywatchtrace.utils.formatPrice
 import com.example.mywatchtrace.utils.parsePrice
 import com.example.mywatchtrace.utils.rateToInput
-import com.example.mywatchtrace.ui.theme.THEME_GAME
+import com.example.mywatchtrace.ui.theme.GamePalette
 import com.example.mywatchtrace.ui.theme.cardBorder
 import com.example.mywatchtrace.ui.theme.cardContainerColor
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FinanceScreen(
     viewModel: WatchViewModel
@@ -608,11 +610,23 @@ fun FinanceScreen(
                                     onClick = { viewModel.setThemeMode("Light") },
                                     label = { Text("Açık") }
                                 )
-                                FilterChip(
-                                    selected = currentTheme == THEME_GAME,
-                                    onClick = { viewModel.setThemeMode(THEME_GAME) },
-                                    label = { Text("Oyun") }
-                                )
+                            }
+                            Text(
+                                text = "Saydam temalar",
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                GamePalette.entries.forEach { palette ->
+                                    FilterChip(
+                                        selected = currentTheme == palette.key,
+                                        onClick = { viewModel.setThemeMode(palette.key) },
+                                        label = { Text(palette.label) }
+                                    )
+                                }
                             }
                         }
                     }

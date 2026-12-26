@@ -41,11 +41,11 @@ fun MyWatchTraceTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
-    gameTheme: Boolean = false,
+    gamePalette: GamePalette? = null,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
-        gameTheme -> GameColorScheme
+        gamePalette != null -> gamePalette.colorScheme
 
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
@@ -60,9 +60,9 @@ fun MyWatchTraceTheme(
         colorScheme = colorScheme,
         typography = Typography
     ) {
-        CompositionLocalProvider(LocalGameTheme provides gameTheme) {
+        CompositionLocalProvider(LocalGamePalette provides gamePalette) {
             // Tek çağrı noktası: tema değişince ekranların durumu sıfırlanmasın
-            Box(modifier = if (gameTheme) Modifier.gameBackground() else Modifier) { content() }
+            Box(modifier = gamePalette?.let { Modifier.gameBackground(it) } ?: Modifier) { content() }
         }
     }
 }

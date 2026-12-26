@@ -27,7 +27,7 @@ import com.example.mywatchtrace.ui.screens.DailyLogScreen
 import com.example.mywatchtrace.ui.screens.FinanceScreen
 import com.example.mywatchtrace.ui.screens.MyWatchesScreen
 import com.example.mywatchtrace.ui.screens.TopWatchesScreen
-import com.example.mywatchtrace.ui.theme.LocalGameTheme
+import com.example.mywatchtrace.ui.theme.LocalGamePalette
 
 sealed class BottomNavItem(
     val route: String,
@@ -61,7 +61,7 @@ fun MainScreen(
         bottomBar = {
             NavigationBar(
                 containerColor = NavigationBarDefaults.containerColor.copy(
-                    alpha = if (LocalGameTheme.current) 0.6f else 1f
+                    alpha = if (LocalGamePalette.current != null) 0.6f else 1f
                 )
             ) {
                 items.forEach { item ->
