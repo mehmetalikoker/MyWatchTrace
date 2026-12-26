@@ -60,6 +60,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mywatchtrace.ui.WatchViewModel
+import com.example.mywatchtrace.utils.formatPrice
+import com.example.mywatchtrace.utils.parsePrice
 
 fun convertToCurrency(amount: Double, fromCurrency: String, toCurrency: String): Double {
     val rateToTL = when (fromCurrency.uppercase()) {
@@ -98,13 +100,13 @@ fun FinanceScreen(
 
     // Calculate unified active investment in target currency
     val totalActiveCostUnified = activeWatches.sumOf { watch ->
-        val amount = watch.price.toDoubleOrNull() ?: 0.0
+        val amount = parsePrice(watch.price)
         convertToCurrency(amount, watch.currency.ifBlank { "TL" }, targetCurrency)
     }
 
     // Calculate unified sold revenue in target currency
     val totalSoldRevenueUnified = soldWatches.sumOf { watch ->
-        val amount = watch.soldPrice.toDoubleOrNull() ?: 0.0
+        val amount = parsePrice(watch.soldPrice)
         convertToCurrency(amount, watch.soldCurrency.ifBlank { "TL" }, targetCurrency)
     }
 
@@ -113,11 +115,11 @@ fun FinanceScreen(
     // Group active investments by currency for original breakdown
     val activeInvestments = activeWatches
         .groupBy { it.currency.ifBlank { "TL" } }
-        .mapValues { entry -> entry.value.sumOf { it.price.toDoubleOrNull() ?: 0.0 } }
+        .mapValues { entry -> entry.value.sumOf { parsePrice(it.price) } }
 
     val soldRevenues = soldWatches
         .groupBy { it.soldCurrency.ifBlank { "TL" } }
-        .mapValues { entry -> entry.value.sumOf { it.soldPrice.toDoubleOrNull() ?: 0.0 } }
+        .mapValues { entry -> entry.value.sumOf { parsePrice(it.soldPrice) } }
 
     val splashPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -285,7 +287,7 @@ fun FinanceScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "%.2f %s".format(grandTotalUnified, targetCurrency),
+                                text = formatPrice(grandTotalUnified, targetCurrency),
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
@@ -303,7 +305,7 @@ fun FinanceScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "%.2f %s".format(totalActiveCostUnified, targetCurrency),
+                                    text = formatPrice(totalActiveCostUnified, targetCurrency),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -320,7 +322,7 @@ fun FinanceScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "%.2f %s".format(totalSoldRevenueUnified, targetCurrency),
+                                    text = formatPrice(totalSoldRevenueUnified, targetCurrency),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.error
@@ -401,7 +403,7 @@ fun FinanceScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(text = "Toplam ($currency):", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text(text = "%.2f %s".format(totalAmount, currency), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                        Text(text = formatPrice(totalAmount, currency), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                                     }
                                 }
                             }
@@ -441,7 +443,7 @@ fun FinanceScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(text = "Toplam Gelir ($currency):", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text(text = "%.2f %s".format(totalAmount, currency), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                                        Text(text = formatPrice(totalAmount, currency), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
                                     }
                                 }
                             }

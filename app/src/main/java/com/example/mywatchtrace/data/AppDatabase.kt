@@ -24,11 +24,13 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
+                // fallbackToDestructiveMigration() eklemeyin: sürüm artınca tüm kayıtları siler.
+                // Şema değişirse version artırılmalı ve addMigrations() ile Migration yazılmalı.
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "watch_trace_database"
-                ).fallbackToDestructiveMigration().build()
+                ).build()
                 INSTANCE = instance
                 instance
             }
