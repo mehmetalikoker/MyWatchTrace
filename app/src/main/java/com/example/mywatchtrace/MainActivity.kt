@@ -1,11 +1,14 @@
 package com.example.mywatchtrace
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +18,7 @@ import com.example.mywatchtrace.ui.MainScreen
 import com.example.mywatchtrace.ui.WatchViewModel
 import com.example.mywatchtrace.ui.screens.SplashScreen
 import com.example.mywatchtrace.ui.theme.MyWatchTraceTheme
+import com.example.mywatchtrace.ui.theme.THEME_GAME
 
 class MainActivity : ComponentActivity() {
 
@@ -28,12 +32,19 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by watchViewModel.themeMode.collectAsState()
             val darkTheme = when (themeMode) {
-                "Dark" -> true
+                "Dark", THEME_GAME -> true
                 "Light" -> false
                 else -> isSystemInDarkTheme()
             }
 
-            MyWatchTraceTheme(darkTheme = darkTheme) {
+            // Durum çubuğu simgeleri telefonun değil, uygulamanın temasına uysun
+            DisposableEffect(darkTheme) {
+                val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme }
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose { }
+            }
+
+            MyWatchTraceTheme(darkTheme = darkTheme, gameTheme = themeMode == THEME_GAME) {
                 var showSplash by remember { mutableStateOf(true) }
 
                 if (showSplash) {

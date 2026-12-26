@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.sp
 import com.example.mywatchtrace.ui.WatchViewModel
 import com.example.mywatchtrace.utils.parseRate
 import com.example.mywatchtrace.utils.rateToInput
+import com.example.mywatchtrace.ui.theme.cardBorder
+import com.example.mywatchtrace.ui.theme.cardContainerColor
 
 @Composable
 fun ExchangeRatesCard(viewModel: WatchViewModel) {
@@ -49,9 +51,8 @@ fun ExchangeRatesCard(viewModel: WatchViewModel) {
 
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-        ),
+        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+        border = cardBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

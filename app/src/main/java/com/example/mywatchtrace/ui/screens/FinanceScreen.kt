@@ -63,6 +63,9 @@ import com.example.mywatchtrace.ui.WatchViewModel
 import com.example.mywatchtrace.utils.formatPrice
 import com.example.mywatchtrace.utils.parsePrice
 import com.example.mywatchtrace.utils.rateToInput
+import com.example.mywatchtrace.ui.theme.THEME_GAME
+import com.example.mywatchtrace.ui.theme.cardBorder
+import com.example.mywatchtrace.ui.theme.cardContainerColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -210,9 +213,8 @@ fun FinanceScreen(
                     // Target Currency Selector Card
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+                        border = cardBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -262,6 +264,7 @@ fun FinanceScreen(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
                         ),
+                        border = cardBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -324,9 +327,8 @@ fun FinanceScreen(
                     // Summary Stats Card
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+                        border = cardBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -363,9 +365,8 @@ fun FinanceScreen(
                     // Active Portfolio Investment by Currency (Original Breakdown)
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+                        border = cardBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -403,9 +404,8 @@ fun FinanceScreen(
                     // Sold Watches Revenue by Currency
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+                        border = cardBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -460,9 +460,8 @@ fun FinanceScreen(
                     // About & Developer Card
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+                        border = cardBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -500,9 +499,8 @@ fun FinanceScreen(
                     // Splash Image Selection Card
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+                        border = cardBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -570,9 +568,8 @@ fun FinanceScreen(
                     // Theme Selection Card
                     Card(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-                        ),
+                        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+                        border = cardBorder(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -610,6 +607,11 @@ fun FinanceScreen(
                                     selected = currentTheme == "Light",
                                     onClick = { viewModel.setThemeMode("Light") },
                                     label = { Text("Açık") }
+                                )
+                                FilterChip(
+                                    selected = currentTheme == THEME_GAME,
+                                    onClick = { viewModel.setThemeMode(THEME_GAME) },
+                                    label = { Text("Oyun") }
                                 )
                             }
                         }

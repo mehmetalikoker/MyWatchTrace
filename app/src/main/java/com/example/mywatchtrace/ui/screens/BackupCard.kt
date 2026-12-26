@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mywatchtrace.ui.WatchViewModel
 import java.time.LocalDate
+import com.example.mywatchtrace.ui.theme.cardBorder
+import com.example.mywatchtrace.ui.theme.cardContainerColor
 
 @Composable
 fun BackupCard(viewModel: WatchViewModel) {
@@ -47,9 +49,8 @@ fun BackupCard(viewModel: WatchViewModel) {
 
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-        ),
+        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+        border = cardBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

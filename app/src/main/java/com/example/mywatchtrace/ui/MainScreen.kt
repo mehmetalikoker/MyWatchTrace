@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -26,6 +27,7 @@ import com.example.mywatchtrace.ui.screens.DailyLogScreen
 import com.example.mywatchtrace.ui.screens.FinanceScreen
 import com.example.mywatchtrace.ui.screens.MyWatchesScreen
 import com.example.mywatchtrace.ui.screens.TopWatchesScreen
+import com.example.mywatchtrace.ui.theme.LocalGameTheme
 
 sealed class BottomNavItem(
     val route: String,
@@ -57,7 +59,11 @@ fun MainScreen(
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = NavigationBarDefaults.containerColor.copy(
+                    alpha = if (LocalGameTheme.current) 0.6f else 1f
+                )
+            ) {
                 items.forEach { item ->
                     NavigationBarItem(
                         icon = { Icon(item.icon, contentDescription = item.title) },

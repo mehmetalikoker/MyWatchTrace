@@ -79,6 +79,9 @@ import com.example.mywatchtrace.utils.WatchCsvUtils
 import java.io.File
 import java.io.FileOutputStream
 import java.time.LocalDate
+import com.example.mywatchtrace.ui.theme.cardBorder
+import com.example.mywatchtrace.ui.theme.cardContainerColor
+import com.example.mywatchtrace.ui.theme.cardElevationFor
 
 val PREDEFINED_COLORS = listOf(
     "#2196F3", // Mavi
@@ -566,9 +569,10 @@ fun DetailedWatchCard(
             containerColor = if (isSold)
                 MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.25f)
             else
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
+                cardContainerColor()
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = cardElevationFor(2.dp)),
+        border = cardBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

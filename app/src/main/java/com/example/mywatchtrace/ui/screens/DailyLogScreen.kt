@@ -61,6 +61,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.example.mywatchtrace.ui.theme.cardBorder
+import com.example.mywatchtrace.ui.theme.cardElevationFor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,7 +135,8 @@ fun DailyLogScreen(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                )
+                ),
+                border = cardBorder()
             ) {
                 Row(
                     modifier = Modifier
@@ -301,7 +304,8 @@ fun DailyWatchItemCard(
             else
                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isWorn) 3.dp else 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = cardElevationFor(if (isWorn) 3.dp else 0.dp)),
+        border = cardBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

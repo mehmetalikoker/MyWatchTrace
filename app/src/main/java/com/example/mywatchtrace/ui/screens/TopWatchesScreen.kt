@@ -57,6 +57,9 @@ import com.example.mywatchtrace.data.entity.WatchEntity
 import com.example.mywatchtrace.ui.WatchViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.example.mywatchtrace.ui.theme.cardBorder
+import com.example.mywatchtrace.ui.theme.cardContainerColor
+import com.example.mywatchtrace.ui.theme.cardElevationFor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -269,10 +272,9 @@ fun StatMenuCard(
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        colors = CardDefaults.cardColors(containerColor = cardContainerColor()),
+        border = cardBorder(),
+        elevation = CardDefaults.cardElevation(defaultElevation = cardElevationFor(3.dp)),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -392,7 +394,8 @@ fun TopWatchItemCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = cardElevationFor(1.dp)),
+        border = cardBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
