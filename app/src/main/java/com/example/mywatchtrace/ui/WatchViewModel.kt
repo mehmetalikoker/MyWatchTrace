@@ -15,6 +15,7 @@ import com.example.mywatchtrace.data.dao.WatchWearCount
 import com.example.mywatchtrace.data.entity.AccuracyLogEntity
 import com.example.mywatchtrace.data.entity.WatchEntity
 import com.example.mywatchtrace.data.entity.WearLogWithWatch
+import com.example.mywatchtrace.utils.ExchangeRates
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 
 data class PendingRestore(val source: Uri, val content: BackupContent)
 
@@ -65,11 +67,41 @@ class WatchViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putString("splash_image", uri).apply()
     }
 
+    private val _exchangeRates = MutableStateFlow(loadExchangeRates())
+    val exchangeRates: StateFlow<ExchangeRates> = _exchangeRates.asStateFlow()
+
+    private fun loadExchangeRates(): ExchangeRates {
+        val defaults = ExchangeRates()
+        fun rate(key: String, default: Double) =
+            prefs.getString(key, null)?.toDoubleOrNull()?.takeIf { it > 0 } ?: default
+        return ExchangeRates(
+            usd = rate("rate_usd", defaults.usd),
+            eur = rate("rate_eur", defaults.eur),
+            chf = rate("rate_chf", defaults.chf),
+            updatedOn = prefs.getString("rates_updated_on", "") ?: ""
+        )
+    }
+
+    fun updateExchangeRates(usd: Double, eur: Double, chf: Double) {
+        val today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+        setExchangeRates(ExchangeRates(usd, eur, chf, today))
+    }
+
+    private fun setExchangeRates(rates: ExchangeRates) {
+        _exchangeRates.value = rates
+        prefs.edit()
+            .putString("rate_usd", rates.usd.toString())
+            .putString("rate_eur", rates.eur.toString())
+            .putString("rate_chf", rates.chf.toString())
+            .putString("rates_updated_on", rates.updatedOn)
+            .apply()
+    }
+
     private val _backupState = MutableStateFlow(BackupUiState())
     val backupState: StateFlow<BackupUiState> = _backupState.asStateFlow()
 
     fun exportBackup(target: Uri) = runBackupTask("Yedek alınamadı") {
-        val result = backupManager.export(target, _themeMode.value, _splashImageUri.value)
+        val result = backupManager.export(target, _themeMode.value, _splashImageUri.value, _exchangeRates.value)
         val missing = if (result.missingPhotos > 0) "\n\n${result.missingPhotos} fotoğraf bulunamadığı için yedeğe eklenemedi." else ""
         BackupUiState(message = "Yedek alındı ve doğrulandı: ${result.summary()}.$missing")
     }
@@ -84,6 +116,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application) {
             val result = backupManager.restore(pending.source)
             setThemeMode(result.themeMode)
             setSplashImage(result.splashImage)
+            result.exchangeRates?.let(::setExchangeRates)
             BackupUiState(message = "Yedek geri yüklendi: ${result.summary()}.")
         }
     }

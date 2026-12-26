@@ -62,24 +62,7 @@ import androidx.compose.ui.unit.sp
 import com.example.mywatchtrace.ui.WatchViewModel
 import com.example.mywatchtrace.utils.formatPrice
 import com.example.mywatchtrace.utils.parsePrice
-
-fun convertToCurrency(amount: Double, fromCurrency: String, toCurrency: String): Double {
-    val rateToTL = when (fromCurrency.uppercase()) {
-        "USD" -> 34.0
-        "EUR" -> 37.0
-        "CHF" -> 39.0
-        else -> 1.0
-    }
-    val amountInTL = amount * rateToTL
-
-    val rateFromTL = when (toCurrency.uppercase()) {
-        "USD" -> 1.0 / 34.0
-        "EUR" -> 1.0 / 37.0
-        "CHF" -> 1.0 / 39.0
-        else -> 1.0
-    }
-    return amountInTL * rateFromTL
-}
+import com.example.mywatchtrace.utils.rateToInput
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,6 +71,7 @@ fun FinanceScreen(
 ) {
     val context = LocalContext.current
     val watches by viewModel.allWatches.collectAsState()
+    val rates by viewModel.exchangeRates.collectAsState()
     var selectedTab by remember { mutableStateOf(0) } // 0: Finans, 1: Ayarlar
     var targetCurrency by remember { mutableStateOf("TL") }
     var showAboutDialog by remember { mutableStateOf(false) }
@@ -101,13 +85,13 @@ fun FinanceScreen(
     // Calculate unified active investment in target currency
     val totalActiveCostUnified = activeWatches.sumOf { watch ->
         val amount = parsePrice(watch.price)
-        convertToCurrency(amount, watch.currency.ifBlank { "TL" }, targetCurrency)
+        rates.convert(amount, watch.currency.ifBlank { "TL" }, targetCurrency)
     }
 
     // Calculate unified sold revenue in target currency
     val totalSoldRevenueUnified = soldWatches.sumOf { watch ->
         val amount = parsePrice(watch.soldPrice)
-        convertToCurrency(amount, watch.soldCurrency.ifBlank { "TL" }, targetCurrency)
+        rates.convert(amount, watch.soldCurrency.ifBlank { "TL" }, targetCurrency)
     }
 
     val grandTotalUnified = totalActiveCostUnified + totalSoldRevenueUnified
@@ -263,6 +247,12 @@ fun FinanceScreen(
                                     )
                                 }
                             }
+                            Text(
+                                text = "1 USD = ${rateToInput(rates.usd)} TL · 1 EUR = ${rateToInput(rates.eur)} TL · 1 CHF = ${rateToInput(rates.chf)} TL\n" +
+                                    if (rates.updatedOn.isBlank()) "Bu kurlar güncel değil, Ayarlar'dan girebilirsiniz." else "Kur tarihi: ${rates.updatedOn} (Ayarlar'dan değiştirilir)",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
 
@@ -572,6 +562,8 @@ fun FinanceScreen(
                             }
                         }
                     }
+
+                    ExchangeRatesCard(viewModel)
 
                     BackupCard(viewModel)
 

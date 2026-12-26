@@ -4,6 +4,7 @@ import com.example.mywatchtrace.data.dao.DatabaseSnapshot
 import com.example.mywatchtrace.data.entity.AccuracyLogEntity
 import com.example.mywatchtrace.data.entity.WatchEntity
 import com.example.mywatchtrace.data.entity.WearLogEntity
+import com.example.mywatchtrace.utils.ExchangeRates
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -24,7 +25,9 @@ data class BackupContent(
     val themeMode: String,
     val splashImage: String,
     val createdAt: String,
-    val missingPhotos: Int = 0
+    val missingPhotos: Int = 0,
+    /** Kur özelliğinden önce alınmış yedeklerde null. */
+    val exchangeRates: ExchangeRates? = null
 )
 
 /**
@@ -146,6 +149,9 @@ object BackupArchive {
         .put("themeMode", c.themeMode)
         .put("splashImage", c.splashImage)
         .put("missingPhotos", c.missingPhotos)
+        .put("exchangeRates", c.exchangeRates?.let {
+            JSONObject().put("usd", it.usd).put("eur", it.eur).put("chf", it.chf).put("updatedOn", it.updatedOn)
+        })
         .put("watches", JSONArray(c.database.watches.map { w ->
             JSONObject()
                 .put("id", w.id)
@@ -225,7 +231,11 @@ object BackupArchive {
             themeMode = o.getString("themeMode"),
             splashImage = o.getString("splashImage"),
             createdAt = o.getString("createdAt"),
-            missingPhotos = o.getInt("missingPhotos")
+            missingPhotos = o.getInt("missingPhotos"),
+            exchangeRates = o.optJSONObject("exchangeRates")?.let {
+                ExchangeRates(it.getDouble("usd"), it.getDouble("eur"), it.getDouble("chf"), it.getString("updatedOn"))
+                    .takeIf { r -> r.usd > 0 && r.eur > 0 && r.chf > 0 }
+            }
         )
     }
 

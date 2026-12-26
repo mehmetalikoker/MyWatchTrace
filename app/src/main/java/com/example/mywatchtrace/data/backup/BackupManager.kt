@@ -3,6 +3,7 @@ package com.example.mywatchtrace.data.backup
 import android.content.Context
 import android.net.Uri
 import com.example.mywatchtrace.data.dao.BackupDao
+import com.example.mywatchtrace.utils.ExchangeRates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -14,7 +15,7 @@ import java.time.format.DateTimeFormatter
 class BackupManager(private val context: Context, private val dao: BackupDao) {
 
     /** Yedeği önce geçici dosyada hazırlar, hedefe kopyalar ve hedefi yeniden okuyarak doğrular. */
-    suspend fun export(target: Uri, themeMode: String, splashImage: String): BackupContent =
+    suspend fun export(target: Uri, themeMode: String, splashImage: String, exchangeRates: ExchangeRates): BackupContent =
         withContext(Dispatchers.IO) {
             val temp = File.createTempFile("backup", ".zip", context.cacheDir)
             try {
@@ -22,6 +23,7 @@ class BackupManager(private val context: Context, private val dao: BackupDao) {
                     database = dao.snapshot(),
                     themeMode = themeMode,
                     splashImage = splashImage,
+                    exchangeRates = exchangeRates,
                     createdAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
                 )
                 val written = BackupArchive.write(temp.outputStream(), content, ::openPhoto)

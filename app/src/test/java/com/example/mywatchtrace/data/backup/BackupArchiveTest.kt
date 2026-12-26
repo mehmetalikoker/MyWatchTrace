@@ -4,6 +4,7 @@ import com.example.mywatchtrace.data.dao.DatabaseSnapshot
 import com.example.mywatchtrace.data.entity.AccuracyLogEntity
 import com.example.mywatchtrace.data.entity.WatchEntity
 import com.example.mywatchtrace.data.entity.WearLogEntity
+import com.example.mywatchtrace.utils.ExchangeRates
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -35,7 +36,8 @@ class BackupArchiveTest {
             wearLogs = listOf(WearLogEntity(3, wearWatchId, "2026-12-01")),
             accuracyLogs = listOf(AccuracyLogEntity(4, 9, "2026-12-02", -2.3f, "Kolda"))
         ),
-        themeMode = "Dark", splashImage = photoPath, createdAt = "26.12.2026 16:00"
+        themeMode = "Dark", splashImage = photoPath, createdAt = "26.12.2026 16:00",
+        exchangeRates = ExchangeRates(42.85, 50.0, 53.125, "26.12.2026")
     )
 
     private fun archive(content: BackupContent) = ByteArrayOutputStream().also { out ->
@@ -53,6 +55,12 @@ class BackupArchiveTest {
         assertArrayEquals(photo, File(path).readBytes())
         assertEquals(1, dir.list()!!.size) // aynı fotoğraf bir kez saklanır
         assertEquals(content(path), restored)
+    }
+
+    @Test
+    fun backupWithoutExchangeRatesStillOpens() {
+        val old = content("").copy(exchangeRates = null)
+        assertEquals(old, BackupArchive.inspect(archive(old).inputStream()))
     }
 
     @Test
