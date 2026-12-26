@@ -563,7 +563,7 @@ fun FinanceScreen(
                                         onClick = { viewModel.setSplashImage("") },
                                         shape = RoundedCornerShape(8.dp)
                                     ) {
-                                        Text("Varsayılan Yap")
+                                        Text("Özel Görseli Kaldır")
                                     }
                                 }
                             }
