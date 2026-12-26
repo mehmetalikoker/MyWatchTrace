@@ -92,7 +92,7 @@ fun TopWatchesScreen(
             )
         }
     ) { innerPadding ->
-        WatchWatermarkBackground(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)

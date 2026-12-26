@@ -109,7 +109,7 @@ fun CalendarScreen(
             )
         }
     ) { innerPadding ->
-        WatchWatermarkBackground(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
