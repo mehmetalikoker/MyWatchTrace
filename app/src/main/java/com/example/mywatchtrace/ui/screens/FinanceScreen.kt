@@ -570,6 +570,8 @@ fun FinanceScreen(
                         }
                     }
 
+                    BackupCard(viewModel)
+
                     // Theme Selection Card
                     Card(
                         shape = RoundedCornerShape(16.dp),

@@ -1,6 +1,7 @@
 package com.example.mywatchtrace.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,9 +46,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.example.mywatchtrace.data.dao.WatchWearCount
 import com.example.mywatchtrace.data.entity.WatchEntity
 import com.example.mywatchtrace.ui.WatchViewModel
@@ -173,8 +177,9 @@ fun TopWatchesScreen(
                             .height(350.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        itemsIndexed(topWatchesMonth) { index, item ->
-                            TopWatchItemCard(rank = index + 1, item = item)
+                        item { ChampionWatchHeader(item = topWatchesMonth.first()) }
+                        itemsIndexed(topWatchesMonth.drop(1)) { index, item ->
+                            TopWatchItemCard(rank = index + 2, item = item)
                         }
                     }
                 }
@@ -206,8 +211,9 @@ fun TopWatchesScreen(
                             .height(350.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        itemsIndexed(topWatchesAllTime) { index, item ->
-                            TopWatchItemCard(rank = index + 1, item = item)
+                        item { ChampionWatchHeader(item = topWatchesAllTime.first()) }
+                        itemsIndexed(topWatchesAllTime.drop(1)) { index, item ->
+                            TopWatchItemCard(rank = index + 2, item = item)
                         }
                     }
                 }
@@ -321,6 +327,58 @@ fun StatMenuCard(
                 modifier = Modifier.size(16.dp)
             )
         }
+    }
+}
+
+/** Listenin birincisi: yuvarlak fotoğraf, fotoğraf yoksa markanın baş harfi. */
+@Composable
+fun ChampionWatchHeader(item: WatchWearCount) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(130.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = item.brand.take(1).uppercase(),
+                fontSize = 48.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            if (item.photoUri.isNotBlank()) {
+                AsyncImage(
+                    model = item.photoUri,
+                    contentDescription = "${item.brand} ${item.model}",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(3.dp)
+                        .clip(CircleShape)
+                )
+            }
+        }
+        Text(
+            text = "1 - ${item.brand} ${item.model}",
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = "${item.wearCount} kez",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.primary
+        )
     }
 }
 

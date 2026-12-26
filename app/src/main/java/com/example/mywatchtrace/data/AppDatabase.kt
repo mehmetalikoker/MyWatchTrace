@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.mywatchtrace.data.dao.AccuracyDao
+import com.example.mywatchtrace.data.dao.BackupDao
 import com.example.mywatchtrace.data.dao.WatchDao
 import com.example.mywatchtrace.data.entity.AccuracyLogEntity
 import com.example.mywatchtrace.data.entity.WatchEntity
@@ -15,6 +16,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun watchDao(): WatchDao
     abstract fun accuracyDao(): AccuracyDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         @Volatile

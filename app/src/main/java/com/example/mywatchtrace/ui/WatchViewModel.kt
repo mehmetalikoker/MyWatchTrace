@@ -1,16 +1,21 @@
 package com.example.mywatchtrace.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.mywatchtrace.data.AppDatabase
 import com.example.mywatchtrace.data.WatchRepository
+import com.example.mywatchtrace.data.backup.BackupContent
+import com.example.mywatchtrace.data.backup.BackupManager
+import com.example.mywatchtrace.data.backup.InvalidBackupException
 import com.example.mywatchtrace.data.dao.WatchWearCount
 import com.example.mywatchtrace.data.entity.AccuracyLogEntity
 import com.example.mywatchtrace.data.entity.WatchEntity
 import com.example.mywatchtrace.data.entity.WearLogWithWatch
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,10 +28,19 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 
+data class PendingRestore(val source: Uri, val content: BackupContent)
+
+data class BackupUiState(
+    val busy: Boolean = false,
+    val pending: PendingRestore? = null,
+    val message: String? = null
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class WatchViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: WatchRepository
+    private val backupManager: BackupManager
 
     val allWatches: StateFlow<List<WatchEntity>>
     val topWornWatches: StateFlow<List<WatchWearCount>>
@@ -51,6 +65,56 @@ class WatchViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putString("splash_image", uri).apply()
     }
 
+    private val _backupState = MutableStateFlow(BackupUiState())
+    val backupState: StateFlow<BackupUiState> = _backupState.asStateFlow()
+
+    fun exportBackup(target: Uri) = runBackupTask("Yedek alınamadı") {
+        val result = backupManager.export(target, _themeMode.value, _splashImageUri.value)
+        val missing = if (result.missingPhotos > 0) "\n\n${result.missingPhotos} fotoğraf bulunamadığı için yedeğe eklenemedi." else ""
+        BackupUiState(message = "Yedek alındı ve doğrulandı: ${result.summary()}.$missing")
+    }
+
+    fun inspectBackup(source: Uri) = runBackupTask("Yedek açılamadı") {
+        BackupUiState(pending = PendingRestore(source, backupManager.inspect(source)))
+    }
+
+    fun confirmRestore() {
+        val pending = _backupState.value.pending ?: return
+        runBackupTask("Geri yüklenemedi, mevcut kayıtlarınız değişmedi") {
+            val result = backupManager.restore(pending.source)
+            setThemeMode(result.themeMode)
+            setSplashImage(result.splashImage)
+            BackupUiState(message = "Yedek geri yüklendi: ${result.summary()}.")
+        }
+    }
+
+    fun cancelRestore() {
+        _backupState.value = BackupUiState()
+    }
+
+    fun clearBackupMessage() {
+        _backupState.value = BackupUiState()
+    }
+
+    private fun BackupContent.summary() =
+        "${database.watches.size} saat, ${database.wearLogs.size} kullanım kaydı"
+
+    private fun runBackupTask(errorTitle: String, task: suspend () -> BackupUiState) {
+        if (_backupState.value.busy) return
+        _backupState.value = BackupUiState(busy = true)
+        viewModelScope.launch {
+            _backupState.value = try {
+                task()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("WatchTraceBackup", errorTitle, e)
+                val detail = if (e is InvalidBackupException) e.message else "Dosyaya erişilemedi ya da yeterli alan yok."
+                BackupUiState(message = "$errorTitle. $detail")
+            }
+        }
+    }
+
     private val _selectedDate = MutableStateFlow(LocalDate.now().toString())
     val selectedDate: StateFlow<String> = _selectedDate.asStateFlow()
 
@@ -63,6 +127,7 @@ class WatchViewModel(application: Application) : AndroidViewModel(application) {
     init {
         val db = AppDatabase.getDatabase(application)
         repository = WatchRepository(db.watchDao(), db.accuracyDao())
+        backupManager = BackupManager(application, db.backupDao())
 
         allWatches = repository.allWatches.stateIn(
             scope = viewModelScope,
